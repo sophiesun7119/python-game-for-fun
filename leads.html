@@ -99,22 +99,10 @@
   <!-- ============ Signed out ============ -->
   <div id="auth-card" class="card">
     <h2>Private page</h2>
-    <p>This page is private. Only the owner can view leads. Sign in with your email to continue.</p>
+    <p>This page is private. Only the owner can view leads. Sign in with GitHub to continue.</p>
 
     <div id="step-email">
       <button id="github-btn" class="btn" type="button">Sign in with GitHub</button>
-      <p class="hint" style="text-align:center;">or sign in with an email code</p>
-      <label for="email">Your email</label>
-      <input id="email" type="email" placeholder="you@example.com" autocomplete="email">
-      <button id="send-code-btn" class="btn" type="button">Send code</button>
-      <p class="hint">We will email you a 6-digit code. It expires after a while — request a new one if it does.</p>
-    </div>
-
-    <div id="step-code" class="hidden">
-      <label for="code">6-digit code</label>
-      <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456">
-      <button id="verify-btn" class="btn" type="button">Sign in</button>
-      <p class="hint"><a href="#" id="resend-link">Send a new code</a> &nbsp;·&nbsp; <a href="#" id="change-email-link">Use a different email</a></p>
     </div>
 
     <div id="auth-error" class="error hidden"></div>
@@ -166,7 +154,7 @@
   if (!window.supabase || !window.supabase.createClient) {
     document.getElementById('auth-error').textContent = 'Could not load the sign-in library. Check your connection and reload the page.';
     document.getElementById('auth-error').classList.remove('hidden');
-    document.getElementById('send-code-btn').disabled = true;
+    document.getElementById('github-btn').disabled = true;
     throw new Error('Supabase JS failed to load');
   }
   var supabaseClient = window.supabase.createClient(SUPABASE_URL, ANON_KEY);
@@ -236,14 +224,11 @@
   }
 
   /* ---------- Auth state ---------- */
-  var currentEmail = '';
   var allLeads = [];
 
   function showSignedOut() {
     $('auth-card').classList.remove('hidden');
     $('leads-view').classList.add('hidden');
-    $('step-email').classList.remove('hidden');
-    $('step-code').classList.add('hidden');
   }
   function showSignedIn(email) {
     $('auth-card').classList.add('hidden');
@@ -259,62 +244,6 @@
       btn.disabled = false; btn.textContent = 'Sign in with GitHub';
       if (res.error) { showAuthError('Could not start GitHub sign-in. ' + res.error.message); }
     });
-  });
-
-  $('send-code-btn').addEventListener('click', function () {
-    var email = $('email').value.trim();
-    if (!email || email.indexOf('@') === -1) { showAuthError('Please enter a valid email address.'); return; }
-    if (!isAllowed(email)) { showAuthError('This email is not authorized to view this page.'); return; }
-    clearAuthMessages();
-    var btn = $('send-code-btn');
-    btn.disabled = true; btn.textContent = 'Sending…';
-    currentEmail = email;
-    supabaseClient.auth.signInWithOtp({ email: email }).then(function (res) {
-      btn.disabled = false; btn.textContent = 'Send code';
-      if (res.error) { showAuthError('Could not send the code. ' + res.error.message); return; }
-      $('step-email').classList.add('hidden');
-      $('step-code').classList.remove('hidden');
-      showAuthOk('Code sent to ' + email + '. Check your inbox (and spam folder).');
-      $('code').focus();
-    });
-  });
-
-  $('verify-btn').addEventListener('click', function () {
-    var code = $('code').value.trim();
-    if (code.length !== 6) { showAuthError('Please enter the 6-digit code from your email.'); return; }
-    clearAuthMessages();
-    var btn = $('verify-btn');
-    btn.disabled = true; btn.textContent = 'Signing in…';
-    supabaseClient.auth.verifyOtp({ email: currentEmail, token: code, type: 'email' }).then(function (res) {
-      btn.disabled = false; btn.textContent = 'Sign in';
-      if (res.error) { showAuthError('That code did not work. ' + res.error.message); return; }
-      var email = (res.data && res.data.user && res.data.user.email) || currentEmail;
-      if (!isAllowed(email)) {
-        showAuthError('This email is not authorized to view this page.');
-        supabaseClient.auth.signOut();
-        return;
-      }
-      showSignedIn(email);
-      loadLeads(email);
-    });
-  });
-
-  $('resend-link').addEventListener('click', function (e) {
-    e.preventDefault();
-    clearAuthMessages();
-    supabaseClient.auth.signInWithOtp({ email: currentEmail }).then(function (res) {
-      if (res.error) { showAuthError('Could not send a new code. ' + res.error.message); return; }
-      showAuthOk('A new code was sent to ' + currentEmail + '.');
-    });
-  });
-
-  $('change-email-link').addEventListener('click', function (e) {
-    e.preventDefault();
-    clearAuthMessages();
-    $('code').value = '';
-    $('step-code').classList.add('hidden');
-    $('step-email').classList.remove('hidden');
-    $('email').focus();
   });
 
   $('signout-btn').addEventListener('click', function () {
