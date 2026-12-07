@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leads — Computer Science Learning Path</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --navy: #12263F;
+    --navy-2: #1B3A5C;
+    --accent: #A86A12;
+    --accent-soft: #F7EEDD;
+    --ink: #1F2A37;
+    --muted: #55677A;
+    --faint: #8A99A8;
+    --line: #E2E8EF;
+    --bg: #F7F8FA;
+    --card: #FFFFFF;
+    --green: #205C33;
+    --green-bg: #E7F2EA;
+    --green-line: #B7D8C0;
+    --red: #9B2C2C;
+    --red-bg: #FDECEC;
+    --red-line: #F5C2C2;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--ink); font-size: 16px; line-height: 1.6; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 28px 24px 56px; }
+  a { color: var(--navy-2); }
+  .hidden { display: none !important; }
+
+  /* Top navigation */
+  .topnav { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-bottom: 8px; }
+  .topnav a.brand { font-weight: 800; font-size: 16px; color: var(--navy); text-decoration: none; letter-spacing: -0.01em; }
+  .topnav a.back { font-weight: 600; font-size: 14.5px; color: var(--navy-2); text-decoration: none; border: 1px solid var(--line); background: var(--card); padding: 8px 16px; border-radius: 8px; }
+  .topnav a.back:hover { border-color: var(--navy-2); }
+
+  h1 { font-size: 30px; line-height: 1.2; color: var(--navy); margin: 22px 0 6px; letter-spacing: -0.02em; }
+  .lede { color: var(--muted); font-size: 16.5px; margin: 0 0 24px; max-width: 640px; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+  .card h2 { font-size: 19px; color: var(--navy); margin: 0 0 8px; letter-spacing: -0.01em; }
+  .card p { margin: 0 0 16px; color: var(--muted); }
+  label { display: block; font-weight: 600; font-size: 14.5px; margin: 0 0 6px; }
+  input, select { width: 100%; padding: 11px 12px; font-size: 15.5px; border: 1px solid #CBD5DF; border-radius: 8px; background: #fff; color: var(--ink); font-family: inherit; }
+  input:focus, select:focus { outline: 2px solid var(--navy-2); outline-offset: 1px; border-color: var(--navy-2); }
+  .btn { display: inline-block; border: 0; cursor: pointer; background: var(--navy); color: #fff; font-family: inherit; font-size: 16px; font-weight: 600; padding: 13px 22px; border-radius: 8px; width: 100%; margin-top: 16px; text-decoration: none; text-align: center; }
+  .btn:hover { background: var(--navy-2); }
+  .btn:disabled { opacity: 0.55; cursor: default; }
+  .btn-secondary { background: #fff; color: var(--navy); border: 1px solid var(--line); width: auto; padding: 9px 16px; font-size: 14.5px; margin-top: 0; }
+  .btn-secondary:hover { border-color: var(--navy-2); background: #fff; }
+  .hint { font-size: 14px; color: var(--faint); margin: 10px 0 0; }
+  .error { background: var(--red-bg); border: 1px solid var(--red-line); color: var(--red); border-radius: 10px; padding: 12px 16px; margin-top: 16px; font-weight: 600; }
+  .ok { background: var(--green-bg); border: 1px solid var(--green-line); color: var(--green); border-radius: 10px; padding: 12px 16px; margin-top: 16px; font-weight: 600; }
+
+  /* Signed-in bar */
+  .whoami { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin-bottom: 20px; }
+  .whoami .who { font-weight: 600; color: var(--navy); }
+  .whoami .who span { font-weight: 400; color: var(--muted); }
+
+  /* Summary chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+  .chip { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font-size: 14.5px; font-weight: 600; color: var(--navy); }
+  .chip span { color: var(--accent); }
+  .chip.total { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .chip.total span { color: #F3D9A8; }
+
+  .filter-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .filter-row label { margin: 0; }
+  .filter-row select { width: auto; min-width: 220px; }
+
+  /* Table */
+  .table-scroll { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; min-width: 640px; }
+  th { text-align: left; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); padding: 12px 16px; border-bottom: 1px solid var(--line); background: #FBFCFD; }
+  td { padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td.email { font-weight: 600; color: var(--navy); word-break: break-all; }
+  td .src { color: var(--muted); }
+  .status { display: inline-block; font-size: 13px; font-weight: 600; border-radius: 999px; padding: 2px 10px; background: var(--green-bg); color: var(--green); }
+  .status.unsubscribed { background: #F1F1F1; color: var(--muted); }
+  .empty { padding: 28px 16px; text-align: center; color: var(--muted); }
+  .muted-note { font-size: 14px; color: var(--faint); margin-top: 18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="topnav">
+    <a class="brand" href="./courses.html">Computer Science Learning Path</a>
+    <a class="back" href="./courses.html">Back to courses</a>
+  </nav>
+
+  <h1>Leads</h1>
+  <p class="lede">Everyone who registered interest in a course or in Python Quest, in one place.</p>
+
+  <!-- ============ Signed out ============ -->
+  <div id="auth-card" class="card">
+    <h2>Private page</h2>
+    <p>This page is private. Only the owner can view leads. Sign in with your email to continue.</p>
+
+    <div id="step-email">
+      <button id="github-btn" class="btn" type="button">Sign in with GitHub</button>
+      <p class="hint" style="text-align:center;">or sign in with an email code</p>
+      <label for="email">Your email</label>
+      <input id="email" type="email" placeholder="you@example.com" autocomplete="email">
+      <button id="send-code-btn" class="btn" type="button">Send code</button>
+      <p class="hint">We will email you a 6-digit code. It expires after a while — request a new one if it does.</p>
+    </div>
+
+    <div id="step-code" class="hidden">
+      <label for="code">6-digit code</label>
+      <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456">
+      <button id="verify-btn" class="btn" type="button">Sign in</button>
+      <p class="hint"><a href="#" id="resend-link">Send a new code</a> &nbsp;·&nbsp; <a href="#" id="change-email-link">Use a different email</a></p>
+    </div>
+
+    <div id="auth-error" class="error hidden"></div>
+    <div id="auth-ok" class="ok hidden"></div>
+  </div>
+
+  <!-- ============ Signed in ============ -->
+  <div id="leads-view" class="hidden">
+    <div class="whoami">
+      <div class="who">Signed in as <span id="who-email"></span></div>
+      <button id="signout-btn" class="btn btn-secondary" type="button">Sign out</button>
+    </div>
+
+    <div id="chips" class="chips"></div>
+
+    <div class="filter-row">
+      <label for="source-filter">Source</label>
+      <select id="source-filter">
+        <option value="">All sources</option>
+      </select>
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Email</th>
+            <th>Child grade</th>
+            <th>Source</th>
+            <th>Submitted</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="leads-body">
+          <tr><td colspan="5" class="empty">Loading leads…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="leads-error" class="error hidden"></div>
+    <p class="muted-note">Newest first. Leads are stored in Supabase and shown only to the signed-in owner.</p>
+  </div>
+
+</div>
+
+<script>
+  var SUPABASE_URL = 'https://delpcanykrobigufyomd.supabase.co';
+  var ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRlbHBjYW55a3JvYmlndWZ5b21kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ3OTc4ODQsImV4cCI6MjExMDM3Mzg4NH0.d6wZSQH0LZ8Z85FPKrtRumEmh5C0pgQSI8S8ET7znF4';
+  if (!window.supabase || !window.supabase.createClient) {
+    document.getElementById('auth-error').textContent = 'Could not load the sign-in library. Check your connection and reload the page.';
+    document.getElementById('auth-error').classList.remove('hidden');
+    document.getElementById('send-code-btn').disabled = true;
+    throw new Error('Supabase JS failed to load');
+  }
+  var supabaseClient = window.supabase.createClient(SUPABASE_URL, ANON_KEY);
+
+  /* Only this email may view leads (page-level allowlist; RLS enforces it server-side too). */
+  var ALLOWED_EMAILS = ['sophiesun7119@gmail.com'];
+  function isAllowed(email) {
+    return !!email && ALLOWED_EMAILS.indexOf(String(email).trim().toLowerCase()) !== -1;
+  }
+
+  /* ---------- Source labels ---------- */
+  var SOURCE_LABELS = {
+    'direct': 'Direct',
+    'ig-bio': 'Instagram bio',
+    'fb-profile': 'Facebook profile',
+    'fb-stemhub': 'Facebook — STEM Parents Hub',
+    'fb-homeschool-texas': 'Facebook — Homeschool Texas',
+    'courses-python1': 'Course page — Python 1',
+    'courses-python2': 'Course page — Python 2',
+    'courses-algo-easy-1': 'Course page — Algorithm Easy 1',
+    'courses-algo-easy-2': 'Course page — Algorithm Easy 2',
+    'courses-pygame-easy': 'Course page — Pygame Easy',
+    'courses-pygame-advanced': 'Course page — Pygame Advanced',
+    'courses-datascience-entry': 'Course page — Data Science Entry',
+    'courses-datascience-advanced': 'Course page — Data Science Advanced',
+    'courses-project-1on1': 'Course page — 1-on-1 Project Coaching',
+    'courses-acsl': 'Course page — ACSL Prep',
+    'courses-bebras': 'Course page — Bebras',
+    'courses-usaco-bronze': 'Course page — USACO Bronze 1-on-1'
+  };
+  function sourceLabel(src) {
+    if (SOURCE_LABELS[src]) return SOURCE_LABELS[src];
+    if (src && src.indexOf('yt-') === 0) return 'YouTube';
+    return src || '—';
+  }
+
+  /* ---------- Time formatting (America/Chicago) ---------- */
+  var dtf = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Chicago',
+    month: 'short', day: 'numeric', year: 'numeric',
+    hour: 'numeric', minute: '2-digit'
+  });
+  function fmtTime(iso) {
+    try { return dtf.format(new Date(iso)); } catch (e) { return iso || '—'; }
+  }
+
+  /* ---------- DOM helpers ---------- */
+  function $(id) { return document.getElementById(id); }
+  function showAuthError(msg) {
+    var el = $('auth-error');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+  }
+  function clearAuthMessages() {
+    $('auth-error').classList.add('hidden');
+    $('auth-ok').classList.add('hidden');
+  }
+  function showAuthOk(msg) {
+    var el = $('auth-ok');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* ---------- Auth state ---------- */
+  var currentEmail = '';
+  var allLeads = [];
+
+  function showSignedOut() {
+    $('auth-card').classList.remove('hidden');
+    $('leads-view').classList.add('hidden');
+    $('step-email').classList.remove('hidden');
+    $('step-code').classList.add('hidden');
+  }
+  function showSignedIn(email) {
+    $('auth-card').classList.add('hidden');
+    $('leads-view').classList.remove('hidden');
+    $('who-email').textContent = email;
+  }
+
+  $('github-btn').addEventListener('click', function () {
+    clearAuthMessages();
+    var btn = $('github-btn');
+    btn.disabled = true; btn.textContent = 'Redirecting to GitHub…';
+    supabaseClient.auth.signInWithOAuth({ provider: 'github', options: { redirectTo: 'https://sophiesun7119.github.io/python-game-for-fun/leads.html' } }).then(function (res) {
+      btn.disabled = false; btn.textContent = 'Sign in with GitHub';
+      if (res.error) { showAuthError('Could not start GitHub sign-in. ' + res.error.message); }
+    });
+  });
+
+  $('send-code-btn').addEventListener('click', function () {
+    var email = $('email').value.trim();
+    if (!email || email.indexOf('@') === -1) { showAuthError('Please enter a valid email address.'); return; }
+    if (!isAllowed(email)) { showAuthError('This email is not authorized to view this page.'); return; }
+    clearAuthMessages();
+    var btn = $('send-code-btn');
+    btn.disabled = true; btn.textContent = 'Sending…';
+    currentEmail = email;
+    supabaseClient.auth.signInWithOtp({ email: email }).then(function (res) {
+      btn.disabled = false; btn.textContent = 'Send code';
+      if (res.error) { showAuthError('Could not send the code. ' + res.error.message); return; }
+      $('step-email').classList.add('hidden');
+      $('step-code').classList.remove('hidden');
+      showAuthOk('Code sent to ' + email + '. Check your inbox (and spam folder).');
+      $('code').focus();
+    });
+  });
+
+  $('verify-btn').addEventListener('click', function () {
+    var code = $('code').value.trim();
+    if (code.length !== 6) { showAuthError('Please enter the 6-digit code from your email.'); return; }
+    clearAuthMessages();
+    var btn = $('verify-btn');
+    btn.disabled = true; btn.textContent = 'Signing in…';
+    supabaseClient.auth.verifyOtp({ email: currentEmail, token: code, type: 'email' }).then(function (res) {
+      btn.disabled = false; btn.textContent = 'Sign in';
+      if (res.error) { showAuthError('That code did not work. ' + res.error.message); return; }
+      var email = (res.data && res.data.user && res.data.user.email) || currentEmail;
+      if (!isAllowed(email)) {
+        showAuthError('This email is not authorized to view this page.');
+        supabaseClient.auth.signOut();
+        return;
+      }
+      showSignedIn(email);
+      loadLeads(email);
+    });
+  });
+
+  $('resend-link').addEventListener('click', function (e) {
+    e.preventDefault();
+    clearAuthMessages();
+    supabaseClient.auth.signInWithOtp({ email: currentEmail }).then(function (res) {
+      if (res.error) { showAuthError('Could not send a new code. ' + res.error.message); return; }
+      showAuthOk('A new code was sent to ' + currentEmail + '.');
+    });
+  });
+
+  $('change-email-link').addEventListener('click', function (e) {
+    e.preventDefault();
+    clearAuthMessages();
+    $('code').value = '';
+    $('step-code').classList.add('hidden');
+    $('step-email').classList.remove('hidden');
+    $('email').focus();
+  });
+
+  $('signout-btn').addEventListener('click', function () {
+    supabaseClient.auth.signOut().then(function () {
+      allLeads = [];
+      leadsLoadedEmail = null;
+      $('leads-body').innerHTML = '<tr><td colspan="5" class="empty">Loading leads…</td></tr>';
+      $('chips').innerHTML = '';
+      showSignedOut();
+    });
+  });
+
+  /* ---------- Leads ---------- */
+  function renderChips() {
+    var counts = {};
+    allLeads.forEach(function (l) { counts[l.source] = (counts[l.source] || 0) + 1; });
+    var html = '<div class="chip total">Total leads <span>' + allLeads.length + '</span></div>';
+    Object.keys(counts).sort().forEach(function (src) {
+      html += '<div class="chip">' + esc(sourceLabel(src)) + ' <span>' + counts[src] + '</span></div>';
+    });
+    $('chips').innerHTML = html;
+  }
+
+  function renderFilter() {
+    var sel = $('source-filter');
+    var cur = sel.value;
+    var sources = [];
+    allLeads.forEach(function (l) { if (sources.indexOf(l.source) === -1) sources.push(l.source); });
+    sources.sort();
+    sel.innerHTML = '<option value="">All sources</option>';
+    sources.forEach(function (src) {
+      var opt = document.createElement('option');
+      opt.value = src;
+      opt.textContent = sourceLabel(src) + ' (' + allLeads.filter(function (l) { return l.source === src; }).length + ')';
+      sel.appendChild(opt);
+    });
+    sel.value = cur;
+  }
+
+  function renderTable() {
+    var f = $('source-filter').value;
+    var rows = f ? allLeads.filter(function (l) { return l.source === f; }) : allLeads;
+    var body = $('leads-body');
+    if (rows.length === 0) {
+      body.innerHTML = '<tr><td colspan="5" class="empty">No leads match this filter.</td></tr>';
+      return;
+    }
+    var html = '';
+    rows.forEach(function (l) {
+      var st = (l.status || 'subscribed').toLowerCase();
+      var cls = st === 'unsubscribed' ? 'status unsubscribed' : 'status';
+      html += '<tr>' +
+        '<td class="email">' + esc(l.email) + '</td>' +
+        '<td>' + esc(l.kid_grade || '—') + '</td>' +
+        '<td><span class="src">' + esc(sourceLabel(l.source)) + '</span></td>' +
+        '<td>' + esc(fmtTime(l.created_at)) + '</td>' +
+        '<td><span class="' + cls + '">' + esc(l.status || 'subscribed') + '</span></td>' +
+        '</tr>';
+    });
+    body.innerHTML = html;
+  }
+
+  $('source-filter').addEventListener('change', renderTable);
+
+  /* Load leads once per signed-in email (getSession + SIGNED_IN can both fire). */
+  var leadsLoadedEmail = null;
+  function loadLeads(email) {
+    if (email && leadsLoadedEmail === email) return;
+    leadsLoadedEmail = email || null;
+    $('leads-error').classList.add('hidden');
+    $('leads-body').innerHTML = '<tr><td colspan="5" class="empty">Loading leads…</td></tr>';
+    supabaseClient.from('parent_leads')
+      .select('email, kid_grade, source, created_at, status')
+      .order('created_at', { ascending: false })
+      .then(function (res) {
+        if (res.error) {
+          leadsLoadedEmail = null;
+          $('leads-body').innerHTML = '<tr><td colspan="5" class="empty">Could not load leads.</td></tr>';
+          var el = $('leads-error');
+          el.textContent = 'Could not load leads. ' + (res.error.message || 'You may not be authorized to view this page.');
+          el.classList.remove('hidden');
+          return;
+        }
+        allLeads = res.data || [];
+        renderChips();
+        renderFilter();
+        renderTable();
+      });
+  }
+
+  /* ---------- Restore session ---------- */
+  supabaseClient.auth.getSession().then(function (res) {
+    var session = res.data && res.data.session;
+    if (session && session.user) {
+      var email = session.user.email || ALLOWED_EMAILS[0];
+      if (!isAllowed(email)) {
+        supabaseClient.auth.signOut().then(function () {
+          showSignedOut();
+          showAuthError('This email is not authorized to view this page.');
+        });
+        return;
+      }
+      showSignedIn(email);
+      loadLeads(email);
+    } else {
+      showSignedOut();
+    }
+  });
+  supabaseClient.auth.onAuthStateChange(function (event, session) {
+    if (event === 'SIGNED_OUT') {
+      leadsLoadedEmail = null;
+      showSignedOut();
+    }
+    if (event === 'SIGNED_IN' && session && session.user) {
+      var email = session.user.email || '';
+      if (!isAllowed(email)) {
+        showAuthError('This email is not authorized to view this page.');
+        supabaseClient.auth.signOut();
+        return;
+      }
+      showSignedIn(email);
+      loadLeads(email);
+    }
+  });
+</script>
+</body>
+</html>
