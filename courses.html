@@ -118,7 +118,8 @@
   /* Form */
   label { display: block; font-size: 13.5px; font-weight: 600; color: var(--ink); margin: 16px 0 6px; }
   label .optional { font-weight: 400; color: var(--faint); }
-  input, select { width: 100%; padding: 11px 12px; font-size: 15.5px; border: 1px solid #CBD5DF; border-radius: 8px; background: #fff; color: var(--ink); font-family: inherit; }
+  input, select, textarea { width: 100%; padding: 11px 12px; font-size: 15.5px; border: 1px solid #CBD5DF; border-radius: 8px; background: #fff; color: var(--ink); font-family: inherit; }
+  textarea { min-height: 76px; resize: vertical; }
   input:focus, select:focus { outline: 2px solid var(--navy-2); outline-offset: 1px; border-color: var(--navy-2); }
   .btn { display: inline-block; border: 0; cursor: pointer; background: var(--navy); color: #fff; font-family: inherit; font-size: 16px; font-weight: 600; padding: 13px 22px; border-radius: 8px; width: 100%; margin-top: 20px; text-decoration: none; text-align: center; }
   .btn:hover { background: var(--navy-2); }
@@ -514,6 +515,8 @@
           <option>Grade 11</option>
           <option>Grade 12</option>
         </select>
+        <label for="message">Message <span class="optional">(optional)</span></label>
+        <textarea id="message" placeholder="Anything you'd like us to know?"></textarea>
         <button class="btn" type="submit" id="submit-btn">Register interest</button>
         <p class="micro">We will not ask for your child&rsquo;s name. We will only email you when there is news about the course, and you can unsubscribe at any time.</p>
       </form>
@@ -594,6 +597,7 @@
     var payload = {
       email: document.getElementById('email').value.trim(),
       kid_grade: document.getElementById('grade').value || null,
+      message: document.getElementById('message').value.trim() || null,
       source: 'courses-' + slug
     };
     function done() {
@@ -607,7 +611,15 @@
       fetch('https://formsubmit.co/ajax/sophiesun7119@gmail.com', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ _subject: 'New course interest — ' + slug, 'Parent email': payload.email, 'Course': slug, 'Child grade': payload.kid_grade, 'Source': payload.source })
+        body: JSON.stringify({ _subject: 'New course interest — ' + slug, 'Parent email': payload.email, 'Course': slug, 'Child grade': payload.kid_grade, 'Message': payload.message, 'Source': payload.source })
+      }).catch(function () {});
+    } catch (e) {}
+    /* Google Sheet mirror (fail-silent). */
+    try {
+      fetch('https://script.google.com/macros/s/AKfycbx2zFaqpfE9bUpJGE6jBkVkstrcFf7EAH6wXA2ewkhhD4hMcZC-Qv0jHxqV4EIoXObYyA/exec', {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ email: payload.email, grade: payload.kid_grade, source: payload.source })
       }).catch(function () {});
     } catch (e) {}
     fetch(SUPABASE_URL + '/rest/v1/parent_leads', {

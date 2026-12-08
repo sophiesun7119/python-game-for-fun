@@ -25,7 +25,8 @@
   .card h2 { font-size: 21px; margin: 0 0 8px; font-weight: 700; }
   .card p.lead { color: #4A5B70; margin: 0 0 6px; font-size: 15.5px; }
   label { display: block; font-size: 13px; font-weight: 700; color: #5B6B7F; margin: 14px 0 6px; }
-  input, select { width: 100%; padding: 11px 12px; font-size: 15.5px; border: 1.5px solid #D8CFAF; border-radius: 10px; background: #fff; color: #1E2A3A; font-family: inherit; }
+  input, select, textarea { width: 100%; padding: 11px 12px; font-size: 15.5px; border: 1.5px solid #D8CFAF; border-radius: 10px; background: #fff; color: #1E2A3A; font-family: inherit; }
+  textarea { min-height: 76px; resize: vertical; }
   input:focus, select:focus { outline: 2px solid #2B6CB0; outline-offset: 1px; }
   .btn { display: inline-block; border: 0; cursor: pointer; background: #FFD43B; color: #4A3800; font-family: "Baloo 2", sans-serif; font-size: 17.5px; font-weight: 700; padding: 13px 22px; border-radius: 12px; width: 100%; margin-top: 18px; text-decoration: none; text-align: center; }
   .btn:hover { background: #F5C61D; }
@@ -114,6 +115,8 @@
         <option>Grade 7–8</option>
         <option>Grade 9+</option>
       </select>
+      <label for="message">Message <span style="font-weight:400">(optional)</span></label>
+      <textarea id="message" placeholder="Anything you'd like us to know?"></textarea>
       <button class="btn" type="submit" id="submit-btn">Send me the free game 🎮</button>
       <p class="micro">We never ask for your child's name. One short email now and then — no spam, unsubscribe anytime.</p>
     </form>
@@ -232,6 +235,7 @@
     var payload = {
       email: document.getElementById('email').value.trim(),
       kid_grade: document.getElementById('grade').value || null,
+      message: document.getElementById('message').value.trim() || null,
       source: source
     };
     function done() {
@@ -245,7 +249,15 @@
       fetch('https://formsubmit.co/ajax/sophiesun7119@gmail.com', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ _subject: 'New Python Quest lead — ' + source, 'Parent email': payload.email, 'Child grade': payload.kid_grade, 'Source': payload.source })
+        body: JSON.stringify({ _subject: 'New Python Quest lead — ' + source, 'Parent email': payload.email, 'Child grade': payload.kid_grade, 'Message': payload.message, 'Source': payload.source })
+      }).catch(function () {});
+    } catch (e) {}
+    /* Google Sheet mirror (fail-silent). */
+    try {
+      fetch('https://script.google.com/macros/s/AKfycbx2zFaqpfE9bUpJGE6jBkVkstrcFf7EAH6wXA2ewkhhD4hMcZC-Qv0jHxqV4EIoXObYyA/exec', {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ email: payload.email, grade: payload.kid_grade, source: payload.source })
       }).catch(function () {});
     } catch (e) {}
     fetch(SUPABASE_URL + '/rest/v1/parent_leads', {

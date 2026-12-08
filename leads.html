@@ -73,11 +73,12 @@
 
   /* Table */
   .table-scroll { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
-  table { width: 100%; border-collapse: collapse; font-size: 14.5px; min-width: 640px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; min-width: 880px; }
   th { text-align: left; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); padding: 12px 16px; border-bottom: 1px solid var(--line); background: #FBFCFD; }
   td { padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
   tr:last-child td { border-bottom: 0; }
   td.email { font-weight: 600; color: var(--navy); word-break: break-all; }
+  td.msg { max-width: 340px; white-space: pre-wrap; word-break: break-word; }
   td .src { color: var(--muted); }
   .status { display: inline-block; font-size: 13px; font-weight: 600; border-radius: 999px; padding: 2px 10px; background: var(--green-bg); color: var(--green); }
   .status.unsubscribed { background: #F1F1F1; color: var(--muted); }
@@ -130,14 +131,16 @@
         <thead>
           <tr>
             <th>Email</th>
+            <th>Name</th>
             <th>Child grade</th>
             <th>Source</th>
+            <th>Message</th>
             <th>Submitted</th>
             <th>Status</th>
           </tr>
         </thead>
         <tbody id="leads-body">
-          <tr><td colspan="5" class="empty">Loading leads…</td></tr>
+          <tr><td colspan="7" class="empty">Loading leads…</td></tr>
         </tbody>
       </table>
     </div>
@@ -167,6 +170,7 @@
 
   /* ---------- Source labels ---------- */
   var SOURCE_LABELS = {
+    'consult': 'Course consultation',
     'direct': 'Direct',
     'ig-bio': 'Instagram bio',
     'fb-profile': 'Facebook profile',
@@ -250,7 +254,7 @@
     supabaseClient.auth.signOut().then(function () {
       allLeads = [];
       leadsLoadedEmail = null;
-      $('leads-body').innerHTML = '<tr><td colspan="5" class="empty">Loading leads…</td></tr>';
+      $('leads-body').innerHTML = '<tr><td colspan="7" class="empty">Loading leads…</td></tr>';
       $('chips').innerHTML = '';
       showSignedOut();
     });
@@ -288,7 +292,7 @@
     var rows = f ? allLeads.filter(function (l) { return l.source === f; }) : allLeads;
     var body = $('leads-body');
     if (rows.length === 0) {
-      body.innerHTML = '<tr><td colspan="5" class="empty">No leads match this filter.</td></tr>';
+      body.innerHTML = '<tr><td colspan="7" class="empty">No leads match this filter.</td></tr>';
       return;
     }
     var html = '';
@@ -297,8 +301,10 @@
       var cls = st === 'unsubscribed' ? 'status unsubscribed' : 'status';
       html += '<tr>' +
         '<td class="email">' + esc(l.email) + '</td>' +
+        '<td>' + esc(l.name || '—') + '</td>' +
         '<td>' + esc(l.kid_grade || '—') + '</td>' +
         '<td><span class="src">' + esc(sourceLabel(l.source)) + '</span></td>' +
+        '<td class="msg">' + esc(l.message || '—') + '</td>' +
         '<td>' + esc(fmtTime(l.created_at)) + '</td>' +
         '<td><span class="' + cls + '">' + esc(l.status || 'subscribed') + '</span></td>' +
         '</tr>';
@@ -314,14 +320,14 @@
     if (email && leadsLoadedEmail === email) return;
     leadsLoadedEmail = email || null;
     $('leads-error').classList.add('hidden');
-    $('leads-body').innerHTML = '<tr><td colspan="5" class="empty">Loading leads…</td></tr>';
+    $('leads-body').innerHTML = '<tr><td colspan="7" class="empty">Loading leads…</td></tr>';
     supabaseClient.from('parent_leads')
-      .select('email, kid_grade, source, created_at, status')
+      .select('email, name, kid_grade, source, message, created_at, status')
       .order('created_at', { ascending: false })
       .then(function (res) {
         if (res.error) {
           leadsLoadedEmail = null;
-          $('leads-body').innerHTML = '<tr><td colspan="5" class="empty">Could not load leads.</td></tr>';
+          $('leads-body').innerHTML = '<tr><td colspan="7" class="empty">Could not load leads.</td></tr>';
           var el = $('leads-error');
           el.textContent = 'Could not load leads. ' + (res.error.message || 'You may not be authorized to view this page.');
           el.classList.remove('hidden');
