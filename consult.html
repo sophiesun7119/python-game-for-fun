@@ -107,6 +107,15 @@
         keepalive: true
       }).catch(function () {});
     } catch (e) {}
+    /* Google Sheet mirror (fail-silent). */
+    try {
+      fetch('https://script.google.com/macros/s/AKfycbx2zFaqpfE9bUpJGE6jBkVkstrcFf7EAH6wXA2ewkhhD4hMcZC-Qv0jHxqV4EIoXObYyA/exec', {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ email: email, grade: '', source: 'consult', name: name, message: question }),
+        keepalive: true
+      }).catch(function () {});
+    } catch (e) {}
     /* Store the message in parent_leads (primary record), then return to courses. */
     var settled = false;
     function finish() {

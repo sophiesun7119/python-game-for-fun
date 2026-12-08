@@ -257,7 +257,7 @@
       fetch('https://script.google.com/macros/s/AKfycbx2zFaqpfE9bUpJGE6jBkVkstrcFf7EAH6wXA2ewkhhD4hMcZC-Qv0jHxqV4EIoXObYyA/exec', {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify({ email: payload.email, grade: payload.kid_grade, source: payload.source })
+        body: JSON.stringify({ email: payload.email, grade: payload.kid_grade, source: payload.source, name: '', message: payload.message || '' })
       }).catch(function () {});
     } catch (e) {}
     fetch(SUPABASE_URL + '/rest/v1/parent_leads', {
