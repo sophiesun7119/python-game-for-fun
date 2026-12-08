@@ -175,6 +175,7 @@
     'ig-bio': 'Instagram bio',
     'fb-profile': 'Facebook profile',
     'fb-stemhub': 'Facebook — STEM Parents Hub',
+    'fb-progkids': 'Facebook — Programming & Robotics for kids',
     'fb-homeschool-texas': 'Facebook — Homeschool Texas',
     'courses-python1': 'Course page — Python 1',
     'courses-python2': 'Course page — Python 2',
@@ -192,6 +193,8 @@
   function sourceLabel(src) {
     if (SOURCE_LABELS[src]) return SOURCE_LABELS[src];
     if (src && src.indexOf('yt-') === 0) return 'YouTube';
+    if (src && src.indexOf('fb-stemhub-') === 0) return 'Facebook STEM Hub — ' + src.slice(11);
+    if (src && src.indexOf('fb-progkids-') === 0) return 'Facebook Programming & Robotics — ' + src.slice(12);
     return src || '—';
   }
 

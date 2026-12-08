@@ -598,7 +598,7 @@
       email: document.getElementById('email').value.trim(),
       kid_grade: document.getElementById('grade').value || null,
       message: document.getElementById('message').value.trim() || null,
-      source: 'courses-' + slug
+      source: (source && source !== 'direct') ? source + '-' + slug : 'courses-' + slug
     };
     function done() {
       document.getElementById('form-card').classList.add('hidden');
