@@ -65,6 +65,24 @@
   .stages { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
   .stages span { background: var(--accent-soft); color: var(--accent); border: 1px solid #EADFC6; font-size: 13.5px; font-weight: 600; padding: 5px 12px; border-radius: 999px; }
 
+  /* 2027 year calendar (HISD / RSM style mini month grids) */
+  .year-cal { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 18px; }
+  .mini-month { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--card); }
+  .mini-month h4 { margin: 0; background: var(--navy); color: #fff; font-size: 14px; font-weight: 700; padding: 8px 10px; text-align: center; letter-spacing: 0.02em; }
+  .mini-month table { width: 100%; border-collapse: collapse; }
+  .mini-month th { font-size: 11px; font-weight: 600; color: var(--faint); padding: 6px 0 2px; }
+  .mini-month td { text-align: center; font-size: 13px; color: var(--ink); padding: 4px 0; line-height: 1.25; }
+  .mini-month td .wk { display: block; font-size: 9.5px; font-weight: 700; color: var(--accent); line-height: 1.1; }
+  .mini-month td.classweek { background: var(--accent-soft); }
+  .mini-month td.skip { background: #EDF0F3; color: var(--faint); }
+  .cal-legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+  .cal-legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .cal-legend i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line); }
+  .cal-legend i.cw { background: var(--accent-soft); border-color: #EADFC6; }
+  .cal-legend i.sk { background: #EDF0F3; }
+  @media (max-width: 700px) { .year-cal { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 420px) { .year-cal { grid-template-columns: 1fr; } }
+
   /* Course grid and cards */
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
   .course { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; }
@@ -198,6 +216,7 @@
         <li><span class="t">First 10 minutes</span><span>Students log on while we warm up with a short walkthrough to review what we covered in the previous lesson. Between classes, they can keep practicing on <a href="./index.html">Python Quest</a> &mdash; our free game platform, with 160 questions to play through.</span></li>
         <li><span class="t">Then 50 minutes</span><span>Teaching. Alternatively, 45 minutes of teaching followed by 5 minutes for homework and questions. Each session is 60 minutes in total.</span></li>
       </ul>
+      <p style="margin-top: 14px;"><a href="./calendar.html">Check the 2027 calendar here &rarr;</a></p>
     </div>
   </section>
 

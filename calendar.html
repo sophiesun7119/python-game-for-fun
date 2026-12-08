@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2027 Calendar | Computer Science Learning Path</title>
+<meta name="description" content="Spring 2027 term calendar: 12 weeks, January 18 to April 12, 2027. Each class week is shaded, with its week number on Monday. Fall term dates to come.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #12263F;
+    --navy-2: #1B3A5C;
+    --accent: #A86A12;
+    --accent-soft: #F7EEDD;
+    --ink: #1F2A37;
+    --muted: #55677A;
+    --faint: #8A99A8;
+    --line: #E2E8EF;
+    --bg: #F7F8FA;
+    --card: #FFFFFF;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--ink); font-size: 16px; line-height: 1.6; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 28px 24px 56px; }
+  a { color: var(--navy-2); }
+
+  /* Top navigation */
+  .topnav { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-bottom: 8px; }
+  .topnav a.brand { font-weight: 800; font-size: 16px; color: var(--navy); text-decoration: none; letter-spacing: -0.01em; }
+  .topnav a.consult { font-weight: 600; font-size: 14.5px; color: var(--navy-2); text-decoration: none; border: 1px solid var(--line); background: var(--card); padding: 8px 16px; border-radius: 8px; }
+  .topnav a.consult:hover { border-color: var(--navy-2); }
+  .thanks { background: #E7F2EA; border: 1px solid #B7D8C0; color: #205C33; border-radius: 10px; padding: 12px 16px; margin-top: 16px; font-weight: 600; text-align: center; }
+
+  /* Hero (full content width; static photo background) */
+  .hero { position: relative; overflow: hidden; padding: 32px 32px 28px; border-radius: 16px; border: 1px solid var(--line); background: none center 32% / cover; }
+  .hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(255,255,255,0.84), rgba(255,255,255,0.80)); }
+  .hero-content { position: relative; z-index: 1; }
+  .hero img.avatar { width: 72px; height: 72px; border-radius: 50%; border: 2px solid var(--line); display: block; }
+  h1 { font-size: 38px; line-height: 1.15; margin: 18px 0 12px; font-weight: 800; letter-spacing: -0.02em; color: var(--navy); }
+  .intro { color: var(--muted); font-size: 17px; margin: 0; max-width: 640px; }
+  .trust { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .trust span { background: var(--card); border: 1px solid var(--line); color: var(--navy-2); font-size: 13px; font-weight: 600; padding: 5px 12px; border-radius: 999px; }
+
+  /* Sections */
+  section { margin-top: 48px; }
+  .section-head { margin-bottom: 20px; max-width: 680px; }
+  .eyebrow { font-size: 12.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0 0 6px; }
+  .section-head h2 { font-size: 26px; line-height: 1.25; margin: 0; font-weight: 800; letter-spacing: -0.01em; color: var(--navy); }
+  .section-head p { color: var(--muted); margin: 8px 0 0; font-size: 15.5px; }
+
+  /* Generic card */
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 24px 28px; }
+  .card h2 { font-size: 21px; margin: 0 0 8px; font-weight: 700; color: var(--navy); letter-spacing: -0.01em; }
+  .card h3 { font-size: 16px; margin: 22px 0 0; font-weight: 700; color: var(--navy); }
+  .card p.lead { color: var(--muted); margin: 0; font-size: 15.5px; }
+  .card p.lead + p.lead { margin-top: 8px; }
+
+  /* How a term works */
+  .steps { margin: 18px 0 0; padding: 0; list-style: none; }
+  .steps li { display: flex; gap: 14px; margin-bottom: 14px; color: var(--muted); font-size: 15.5px; }
+  .steps li:last-child { margin-bottom: 0; }
+  .steps .t { flex: none; width: 148px; font-weight: 700; color: var(--navy); font-size: 14px; padding-top: 1px; }
+  .stages { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .stages span { background: var(--accent-soft); color: var(--accent); border: 1px solid #EADFC6; font-size: 13.5px; font-weight: 600; padding: 5px 12px; border-radius: 999px; }
+
+  /* 2027 year calendar (HISD / RSM style mini month grids) */
+  .year-cal { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 18px; }
+  .mini-month { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--card); }
+  .mini-month h4 { margin: 0; background: var(--navy); color: #fff; font-size: 14px; font-weight: 700; padding: 8px 10px; text-align: center; letter-spacing: 0.02em; }
+  .mini-month table { width: 100%; border-collapse: collapse; }
+  .mini-month th { font-size: 11px; font-weight: 600; color: var(--faint); padding: 6px 0 2px; }
+  .mini-month td { text-align: center; font-size: 13px; color: var(--ink); padding: 4px 0; line-height: 1.25; }
+  .mini-month td .wk { display: block; font-size: 9.5px; font-weight: 700; color: var(--accent); line-height: 1.1; }
+  .mini-month td.classweek { background: var(--accent-soft); }
+  .mini-month td.skip { background: #EDF0F3; color: var(--faint); }
+  .cal-legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+  .cal-legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .cal-legend i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line); }
+  .cal-legend i.cw { background: var(--accent-soft); border-color: #EADFC6; }
+  .cal-legend i.sk { background: #EDF0F3; }
+  @media (max-width: 700px) { .year-cal { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 420px) { .year-cal { grid-template-columns: 1fr; } }
+
+  /* Course grid and cards */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .course { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; }
+  .course-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .course h3 { font-size: 19px; line-height: 1.3; margin: 0; font-weight: 700; color: var(--navy); letter-spacing: -0.01em; }
+  .badge { flex: none; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+  .badge.open { background: #E7F2EA; color: #205C33; border: 1px solid #B7D8C0; }
+  .badge.soon { background: var(--accent-soft); color: var(--accent); border: 1px solid #EADFC6; }
+  .badge.consult { background: #EAF0F7; color: var(--navy-2); border: 1px solid #CBD8E6; }
+  .audience { color: var(--muted); font-size: 14.5px; margin: 10px 0 0; }
+  .audience strong { color: var(--ink); font-weight: 600; }
+  .format { color: var(--faint); font-size: 13.5px; font-weight: 600; letter-spacing: 0.01em; margin: 6px 0 0; text-transform: uppercase; }
+  .course h4 { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); margin: 16px 0 6px; }
+  .course ul { margin: 0; padding-left: 19px; color: var(--muted); font-size: 15px; }
+  .course ul li { margin-bottom: 4px; }
+  .course .note { font-size: 14px; color: var(--muted); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-top: 14px; }
+  .interest-btn { display: inline-block; border: 1px solid var(--navy); cursor: pointer; background: var(--navy); color: #fff; font-family: inherit; font-size: 15px; font-weight: 600; padding: 10px 18px; border-radius: 8px; margin-top: auto; align-self: flex-start; text-decoration: none; }
+  .interest-btn:hover { background: var(--navy-2); }
+  .course .interest-btn { margin-top: 18px; }
+  .course .note + .interest-btn { margin-top: 18px; }
+
+  /* Teachers */
+  .teachers { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .teacher { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 24px; }
+  .teacher h3 { font-size: 18px; margin: 0; font-weight: 700; color: var(--navy); }
+  .teacher .role { font-size: 13.5px; font-weight: 600; color: var(--accent); margin: 4px 0 10px; }
+  .teacher p { color: var(--muted); font-size: 15px; margin: 0; }
+
+  /* More courses */
+  .future { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+  .future span { background: var(--card); border: 1px solid var(--line); color: var(--navy-2); font-size: 15px; font-weight: 600; padding: 8px 16px; border-radius: 8px; }
+
+  /* Form */
+  label { display: block; font-size: 13.5px; font-weight: 600; color: var(--ink); margin: 16px 0 6px; }
+  label .optional { font-weight: 400; color: var(--faint); }
+  input, select { width: 100%; padding: 11px 12px; font-size: 15.5px; border: 1px solid #CBD5DF; border-radius: 8px; background: #fff; color: var(--ink); font-family: inherit; }
+  input:focus, select:focus { outline: 2px solid var(--navy-2); outline-offset: 1px; border-color: var(--navy-2); }
+  .btn { display: inline-block; border: 0; cursor: pointer; background: var(--navy); color: #fff; font-family: inherit; font-size: 16px; font-weight: 600; padding: 13px 22px; border-radius: 8px; width: 100%; margin-top: 20px; text-decoration: none; text-align: center; }
+  .btn:hover { background: var(--navy-2); }
+  .btn:disabled { opacity: 0.65; cursor: default; }
+  .micro { font-size: 13px; color: var(--faint); line-height: 1.5; margin-top: 14px; text-align: center; }
+  .hidden { display: none; }
+  .done-title { text-align: center; }
+  .done-text { text-align: center; }
+  .links { text-align: center; margin-top: 28px; font-size: 15px; }
+  .links a { color: var(--navy-2); font-weight: 600; }
+  footer { text-align: center; color: var(--faint); font-size: 13.5px; margin-top: 36px; line-height: 1.7; }
+  footer .brand { display: flex; gap: 8px; align-items: center; justify-content: center; font-weight: 700; color: var(--muted); }
+  footer .brand img { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line); }
+  footer a { color: var(--muted); }
+  /* Paired levels (Blocks 1 & 2) */
+  html { scroll-behavior: smooth; }
+  .path-note { color: var(--muted); font-size: 15.5px; margin: 0 0 20px; max-width: 680px; }
+  .path-note strong { color: var(--navy); }
+  .pair-label { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--navy); margin: 0 0 10px; }
+  .pair-label .pair-sub { color: var(--faint); font-weight: 600; text-transform: none; letter-spacing: 0; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .pair + .pair-label { margin-top: 26px; }
+  .pair-note { font-size: 14px; color: var(--muted); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 14px 0 0; }
+  .pair-note + .pair-label { margin-top: 26px; }
+  .pair-note + .block-cta { margin-top: 24px; }
+  .step-tag { display: block; font-size: 12.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .course-wide { margin-top: 20px; }
+
+  /* Pair visuals (PIL-drawn banners above each course pair) */
+  .pair-visual { display: block; width: 100%; border-radius: 12px; border: 1px solid var(--line); margin: 0 0 16px; }
+
+  /* Pygame banner cycle: three games stacked in one spot, crossfading */
+  .pair-visual-cycle { position: relative; margin: 0 0 16px; }
+  .pair-visual-cycle .pair-visual { margin: 0; }
+  .cycle-slide { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.5s ease; }
+  .cycle-slide.active { opacity: 1; }
+  .cycle-slide:first-child { position: relative; }
+  @media (prefers-reduced-motion: reduce) { .cycle-slide { transition: none; } }
+
+  /* What they will build */
+  .build { font-size: 14.5px; color: var(--navy-2); background: var(--accent-soft); border: 1px solid #EADFC6; border-radius: 8px; padding: 10px 12px; margin: 14px 0 0; }
+  .build strong { color: var(--navy); }
+
+  /* Numbered syllabus lists */
+  .course ol.syllabus { margin: 0; padding-left: 22px; color: var(--muted); font-size: 15px; }
+  .course ol.syllabus li { margin-bottom: 4px; padding-left: 2px; }
+  .course ol.syllabus li::marker { font-weight: 700; color: var(--navy-2); }
+
+  /* Block CTA */
+  .block-cta { text-align: center; color: var(--muted); font-size: 15.5px; margin: 24px 0 0; }
+  .block-cta a { display: inline-block; background: var(--navy); color: #fff; font-weight: 600; padding: 10px 18px; border-radius: 8px; text-decoration: none; margin-left: 6px; }
+  .block-cta a:hover { background: var(--navy-2); }
+
+  @media (max-width: 720px) {
+    .wrap { padding: 20px 16px 44px; }
+    h1 { font-size: 30px; }
+    .grid, .teachers { grid-template-columns: 1fr; }
+    .steps li { flex-direction: column; gap: 2px; }
+    .steps .t { width: auto; }
+    .card { padding: 20px; }
+    .pair { grid-template-columns: 1fr; }
+    .block-cta a { margin-left: 0; margin-top: 8px; }
+    .hero { padding: 24px 20px 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="topnav">
+    <a class="brand" href="./courses.html">Computer Science Learning Path</a>
+    <a class="consult" href="./courses.html">Back to courses</a>
+  </nav>
+
+  <section aria-labelledby="calendar-2027">
+    <div class="card">
+      <h2 id="calendar-2027">2027 Calendar</h2>
+      <p class="lead">The spring term runs 12 weeks, from the week of January 18 to the week of April 12, 2027. Each class week is shaded, with its week number on every day &mdash; so you can see at a glance which weeks have class. Your class meets once a week, always on the same weekday &mdash; the exact day and time are set with enrolled families before the term starts. For example, a Wednesday class meets January 20 through April 14. Fall term dates will be added here later.</p>
+      <div class="year-cal">
+        <div class="mini-month">
+          <h4>January</h4>
+          <table>
+            <thead><tr><th>S</th><th>M</th><th>T</th><th>W</th><th>T</th><th>F</th><th>S</th></tr></thead>
+            <tbody>
+              <tr><td></td><td></td><td></td><td></td><td></td><td>1</td><td>2</td></tr>
+              <tr><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td></tr>
+              <tr><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td></tr>
+              <tr><td>17</td><td class="classweek">18<span class="wk">W1</span></td><td class="classweek">19<span class="wk">W1</span></td><td class="classweek">20<span class="wk">W1</span></td><td class="classweek">21<span class="wk">W1</span></td><td class="classweek">22<span class="wk">W1</span></td><td class="classweek">23<span class="wk">W1</span></td></tr>
+              <tr><td class="classweek">24<span class="wk">W1</span></td><td class="classweek">25<span class="wk">W2</span></td><td class="classweek">26<span class="wk">W2</span></td><td class="classweek">27<span class="wk">W2</span></td><td class="classweek">28<span class="wk">W2</span></td><td class="classweek">29<span class="wk">W2</span></td><td class="classweek">30<span class="wk">W2</span></td></tr>
+              <tr><td class="classweek">31<span class="wk">W2</span></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="mini-month">
+          <h4>February</h4>
+          <table>
+            <thead><tr><th>S</th><th>M</th><th>T</th><th>W</th><th>T</th><th>F</th><th>S</th></tr></thead>
+            <tbody>
+              <tr><td></td><td class="classweek">1<span class="wk">W3</span></td><td class="classweek">2<span class="wk">W3</span></td><td class="classweek">3<span class="wk">W3</span></td><td class="classweek">4<span class="wk">W3</span></td><td class="classweek">5<span class="wk">W3</span></td><td class="classweek">6<span class="wk">W3</span></td></tr>
+              <tr><td class="classweek">7<span class="wk">W3</span></td><td class="classweek">8<span class="wk">W4</span></td><td class="classweek">9<span class="wk">W4</span></td><td class="classweek">10<span class="wk">W4</span></td><td class="classweek">11<span class="wk">W4</span></td><td class="classweek">12<span class="wk">W4</span></td><td class="classweek">13<span class="wk">W4</span></td></tr>
+              <tr><td class="classweek">14<span class="wk">W4</span></td><td class="classweek">15<span class="wk">W5</span></td><td class="classweek">16<span class="wk">W5</span></td><td class="classweek">17<span class="wk">W5</span></td><td class="classweek">18<span class="wk">W5</span></td><td class="classweek">19<span class="wk">W5</span></td><td class="classweek">20<span class="wk">W5</span></td></tr>
+              <tr><td class="classweek">21<span class="wk">W5</span></td><td class="classweek">22<span class="wk">W6</span></td><td class="classweek">23<span class="wk">W6</span></td><td class="classweek">24<span class="wk">W6</span></td><td class="classweek">25<span class="wk">W6</span></td><td class="classweek">26<span class="wk">W6</span></td><td class="classweek">27<span class="wk">W6</span></td></tr>
+              <tr><td class="classweek">28<span class="wk">W6</span></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="mini-month">
+          <h4>March</h4>
+          <table>
+            <thead><tr><th>S</th><th>M</th><th>T</th><th>W</th><th>T</th><th>F</th><th>S</th></tr></thead>
+            <tbody>
+              <tr><td></td><td class="classweek">1<span class="wk">W7</span></td><td class="classweek">2<span class="wk">W7</span></td><td class="classweek">3<span class="wk">W7</span></td><td class="classweek">4<span class="wk">W7</span></td><td class="classweek">5<span class="wk">W7</span></td><td class="classweek">6<span class="wk">W7</span></td></tr>
+              <tr><td class="classweek">7<span class="wk">W7</span></td><td class="skip">8</td><td class="skip">9</td><td class="skip">10</td><td class="skip">11</td><td class="skip">12</td><td class="skip">13</td></tr>
+              <tr><td class="skip">14</td><td class="classweek">15<span class="wk">W8</span></td><td class="classweek">16<span class="wk">W8</span></td><td class="classweek">17<span class="wk">W8</span></td><td class="classweek">18<span class="wk">W8</span></td><td class="classweek">19<span class="wk">W8</span></td><td class="classweek">20<span class="wk">W8</span></td></tr>
+              <tr><td class="classweek">21<span class="wk">W8</span></td><td class="classweek">22<span class="wk">W9</span></td><td class="classweek">23<span class="wk">W9</span></td><td class="classweek">24<span class="wk">W9</span></td><td class="classweek">25<span class="wk">W9</span></td><td class="classweek">26<span class="wk">W9</span></td><td class="classweek">27<span class="wk">W9</span></td></tr>
+              <tr><td class="classweek">28<span class="wk">W9</span></td><td class="classweek">29<span class="wk">W10</span></td><td class="classweek">30<span class="wk">W10</span></td><td class="classweek">31<span class="wk">W10</span></td><td></td><td></td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="mini-month">
+          <h4>April</h4>
+          <table>
+            <thead><tr><th>S</th><th>M</th><th>T</th><th>W</th><th>T</th><th>F</th><th>S</th></tr></thead>
+            <tbody>
+              <tr><td></td><td></td><td></td><td></td><td class="classweek">1<span class="wk">W10</span></td><td class="classweek">2<span class="wk">W10</span></td><td class="classweek">3<span class="wk">W10</span></td></tr>
+              <tr><td class="classweek">4<span class="wk">W10</span></td><td class="classweek">5<span class="wk">W11</span></td><td class="classweek">6<span class="wk">W11</span></td><td class="classweek">7<span class="wk">W11</span></td><td class="classweek">8<span class="wk">W11</span></td><td class="classweek">9<span class="wk">W11</span></td><td class="classweek">10<span class="wk">W11</span></td></tr>
+              <tr><td class="classweek">11<span class="wk">W11</span></td><td class="classweek">12<span class="wk">W12</span></td><td class="classweek">13<span class="wk">W12</span></td><td class="classweek">14<span class="wk">W12</span></td><td class="classweek">15<span class="wk">W12</span></td><td class="classweek">16<span class="wk">W12</span></td><td class="classweek">17<span class="wk">W12</span></td></tr>
+              <tr><td class="classweek">18<span class="wk">W12</span></td><td>19</td><td>20</td><td>21</td><td>22</td><td>23</td><td>24</td></tr>
+              <tr><td>25</td><td>26</td><td>27</td><td>28</td><td>29</td><td>30</td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="mini-month">
+          <h4>May</h4>
+          <table>
+            <thead><tr><th>S</th><th>M</th><th>T</th><th>W</th><th>T</th><th>F</th><th>S</th></tr></thead>
+            <tbody>
+              <tr><td></td><td></td><td></td><td></td><td></td><td></td><td>1</td></tr>
+              <tr><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td></tr>
+              <tr><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td></tr>
+              <tr><td>16</td><td>17</td><td>18</td><td>19</td><td>20</td><td>21</td><td>22</td></tr>
+              <tr><td>23</td><td>24</td><td>25</td><td>26</td><td>27</td><td>28</td><td>29</td></tr>
+              <tr><td>30</td><td>31</td><td></td><td></td><td></td><td></td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="mini-month">
+          <h4>June</h4>
+          <table>
+            <thead><tr><th>S</th><th>M</th><th>T</th><th>W</th><th>T</th><th>F</th><th>S</th></tr></thead>
+            <tbody>
+              <tr><td></td><td></td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
+              <tr><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td></tr>
+              <tr><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td></tr>
+              <tr><td>20</td><td>21</td><td>22</td><td>23</td><td>24</td><td>25</td><td>26</td></tr>
+              <tr><td>27</td><td>28</td><td>29</td><td>30</td><td></td><td></td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="mini-month">
+          <h4>July</h4>
+          <table>
+            <thead><tr><th>S</th><th>M</th><th>T</th><th>W</th><th>T</th><th>F</th><th>S</th></tr></thead>
+            <tbody>
+              <tr><td></td><td></td><td></td><td></td><td>1</td><td>2</td><td>3</td></tr>
+              <tr><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td></tr>
+              <tr><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td></tr>
+              <tr><td>18</td><td>19</td><td>20</td><td>21</td><td>22</td><td>23</td><td>24</td></tr>
+              <tr><td>25</td><td>26</td><td>27</td><td>28</td><td>29</td><td>30</td><td>31</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="mini-month">
+          <h4>August</h4>
+          <table>
+            <thead><tr><th>S</th><th>M</th><th>T</th><th>W</th><th>T</th><th>F</th><th>S</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr>
+              <tr><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td></tr>
+              <tr><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td><td>20</td><td>21</td></tr>
+              <tr><td>22</td><td>23</td><td>24</td><td>25</td><td>26</td><td>27</td><td>28</td></tr>
+              <tr><td>29</td><td>30</td><td>31</td><td></td><td></td><td></td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="mini-month">
+          <h4>September</h4>
+          <table>
+            <thead><tr><th>S</th><th>M</th><th>T</th><th>W</th><th>T</th><th>F</th><th>S</th></tr></thead>
+            <tbody>
+              <tr><td></td><td></td><td></td><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+              <tr><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td></tr>
+              <tr><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td></tr>
+              <tr><td>19</td><td>20</td><td>21</td><td>22</td><td>23</td><td>24</td><td>25</td></tr>
+              <tr><td>26</td><td>27</td><td>28</td><td>29</td><td>30</td><td></td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="mini-month">
+          <h4>October</h4>
+          <table>
+            <thead><tr><th>S</th><th>M</th><th>T</th><th>W</th><th>T</th><th>F</th><th>S</th></tr></thead>
+            <tbody>
+              <tr><td></td><td></td><td></td><td></td><td></td><td>1</td><td>2</td></tr>
+              <tr><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td></tr>
+              <tr><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td></tr>
+              <tr><td>17</td><td>18</td><td>19</td><td>20</td><td>21</td><td>22</td><td>23</td></tr>
+              <tr><td>24</td><td>25</td><td>26</td><td>27</td><td>28</td><td>29</td><td>30</td></tr>
+              <tr><td>31</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="mini-month">
+          <h4>November</h4>
+          <table>
+            <thead><tr><th>S</th><th>M</th><th>T</th><th>W</th><th>T</th><th>F</th><th>S</th></tr></thead>
+            <tbody>
+              <tr><td></td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr>
+              <tr><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td></tr>
+              <tr><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td><td>20</td></tr>
+              <tr><td>21</td><td>22</td><td>23</td><td>24</td><td>25</td><td>26</td><td>27</td></tr>
+              <tr><td>28</td><td>29</td><td>30</td><td></td><td></td><td></td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="mini-month">
+          <h4>December</h4>
+          <table>
+            <thead><tr><th>S</th><th>M</th><th>T</th><th>W</th><th>T</th><th>F</th><th>S</th></tr></thead>
+            <tbody>
+              <tr><td></td><td></td><td></td><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+              <tr><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td></tr>
+              <tr><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td></tr>
+              <tr><td>19</td><td>20</td><td>21</td><td>22</td><td>23</td><td>24</td><td>25</td></tr>
+              <tr><td>26</td><td>27</td><td>28</td><td>29</td><td>30</td><td>31</td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="cal-legend">
+        <span><i class="cw"></i>Class week (number on every day)</span>
+        <span><i class="sk"></i>No class &mdash; Spring Break, Mar 8&ndash;14</span>
+        <span><i></i>May&ndash;December: fall term dates to come</span>
+      </div>
+    </div>
+  </section>
+  <p style="margin-top: 20px;"><a href="./courses.html">&larr; Back to courses</a> &nbsp;&middot;&nbsp; <a href="./consult.html">Course consultation</a></p>
+</div>
+</body>
+</html>
